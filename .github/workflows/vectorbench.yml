@@ -1,0 +1,35 @@
+# Written by `vectorbench draw`. It calls VectorBench's own drawing workflow, which
+# runs on GitHub's runner and signs what it draws: https://vectorbench.ai/partners
+name: VectorBench drawings
+run-name: ${{ inputs.model }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      model: { description: 'The model to draw with', required: true, type: string }
+      prompts: { description: 'Prompt ids, comma-separated (empty: all)', required: false, type: string, default: '' }
+      via: { description: "For a model we don't list: whose API answers", required: false, type: string, default: '' }
+      api_model: { description: "For a model we don't list: its id at that API", required: false, type: string, default: '' }
+      effort: { description: "For a model we don't list: its highest reasoning setting", required: false, type: string, default: '' }
+
+permissions: {}
+
+jobs:
+  draw:
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    uses: vectorbench/vectorbench/.github/workflows/draw.yml@v3.1.0
+    with:
+      model: ${{ inputs.model }}
+      prompts: ${{ inputs.prompts }}
+      via: ${{ inputs.via }}
+      api_model: ${{ inputs.api_model }}
+      effort: ${{ inputs.effort }}
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
